@@ -1,0 +1,15 @@
+services:
+  web:
+    image: ghcr.io/manekro/website:latest
+    restart: unless-stopped
+    networks: [proxy]
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.website.rule=Host(`manuel-kraus.de`) || Host(`www.manuel-kraus.de`)
+      - traefik.http.routers.website.entrypoints=websecure
+      - traefik.http.routers.website.tls.certresolver=le
+      - traefik.http.services.website.loadbalancer.server.port=80
+
+networks:
+  proxy:
+    external: true

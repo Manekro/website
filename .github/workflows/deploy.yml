@@ -1,15 +1,33 @@
-name: Manuel Website
+name: Build & Deploy Website
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+  packages: write
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
+
+      - name: login ghcr
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: build and push image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ghcr.io/manekro/website:latest
 
       - name: SSH
         run: |
@@ -18,7 +36,10 @@ jobs:
           chmod 600 ~/.ssh/id_ed25519
           ssh-keyscan -H ${{ secrets.SSH_HOST }} >> ~/.ssh/known_hosts
 
-      - name: Upload files
+      - name: Deploy
+        env:
+          TARGET: ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}
         run: |
-          rsync -avz --delete ./public/ \
-            ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:/opt/apps/website/html/
+          ssh $TARGET "mkdir -p /opt/apps/website"
+          scp docker-compose.yml $TARGET:/opt/apps/website/
+          ssh $TARGET "cd /opt/apps/website && docker compose pull && docker compose up -d && docker image prune -f"
