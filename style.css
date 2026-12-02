@@ -120,3 +120,59 @@ footer {
   font-size: .85rem;
   color: var(--muted);
 }
+
+footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .4rem;
+}
+
+.legal {
+  display: flex;
+  gap: 1.25rem;
+}
+
+.legal a,
+.back {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.legal a:hover,
+.legal a:focus-visible,
+.back:hover,
+.back:focus-visible {
+  color: var(--accent);
+}
+
+/* Unterseiten (Impressum, Datenschutz) */
+.page {
+  max-width: 680px;
+  text-align: left;
+  line-height: 1.6;
+}
+
+.page h1 {
+  margin-bottom: 1.5rem;
+}
+
+.page h2 {
+  margin: 1.75rem 0 .5rem;
+  font-size: 1.1rem;
+}
+
+.page p,
+.page ul {
+  margin: 0 0 1rem;
+}
+
+.page a {
+  color: var(--accent-2);
+}
+
+.back {
+  display: inline-block;
+  margin-bottom: 1.5rem;
+  font-size: .9rem;
+}
